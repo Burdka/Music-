@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="موسيقاي">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>موسيقاي</title>
+<style>
+:root{--card:#1a1a1c;--mut:#9a9aa0;--ac:#ff7a00;--line:#2a2a2d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"SF Arabic",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#ff9a1f,#ff4d00);display:grid;place-items:center}
+.logo svg{width:18px;height:18px;fill:#fff}
+header h1{font-size:26px;margin:0;font-weight:700;flex:1}
+header .ib{width:40px;height:40px;display:grid;place-items:center}
+header svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2}
+#view{flex:1;overflow-y:auto;padding:0 16px 190px;-webkit-overflow-scrolling:touch}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:6px 0 18px}
+.chip{flex:0 0 auto;border:1px solid #3a3a3d;border-radius:14px;padding:12px 20px;font-size:17px;background:#111}
+h2{font-size:24px;margin:14px 0 12px}
+.hs{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.card{flex:0 0 140px;width:140px;text-align:start}
+.card .im,.im{width:140px;height:140px;border-radius:12px;object-fit:cover;background:#222;display:block}
+.collage{width:140px;height:140px;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;background:#222}
+.collage>*{width:100%;height:100%;object-fit:cover;min-height:0}
+.card .t{margin-top:8px;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph{display:grid;place-items:center;background:linear-gradient(135deg,#3a2a1a,#1c1c20);font-size:30px;color:#ff9a1f}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0}
+.row .im{width:54px;height:54px;border-radius:8px;flex:0 0 54px;font-size:22px}
+.row .tx{flex:1;min-width:0;text-align:start}
+.row .t{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:var(--card)}
+.rb.on{color:var(--ac)}
+.mut{color:var(--mut);font-size:15px;padding:10px 0}
+.empty{background:var(--card);border-radius:14px;padding:18px;line-height:1.7;color:#ccc}
+.btn{background:var(--ac);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;font-size:16px}
+.btn.g{background:var(--card)}
+input[type=text],input[type=search]{width:100%;background:var(--card);border:0;border-radius:12px;padding:13px 14px;color:#fff;font-size:17px;outline:none}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:3px;margin:10px 0 6px}
+.seg button{flex:1;padding:9px;border-radius:8px;font-size:15px;color:var(--mut)}
+.seg button.on{background:#333;color:#fff}
+.back{display:flex;align-items:center;gap:6px;color:var(--ac);padding:6px 0 2px;font-size:17px}
+#mini{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));background:#1c1c1e;display:none;align-items:center;gap:12px;padding:10px 16px;z-index:5}
+#mini.show{display:flex}
+#mini .im{width:46px;height:46px;border-radius:6px;flex:0 0 46px;font-size:18px}
+#mini .tx{flex:1;min-width:0;text-align:start}
+#mini .t{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .s{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini svg{width:28px;height:28px;fill:#fff}
+#mbar{position:absolute;top:0;right:0;height:2px;background:var(--ac);width:0}
+nav{position:fixed;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#111;border-top:1px solid #1d1d1f;display:flex;z-index:6}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--mut)}
+nav button.on{color:var(--ac)}
+nav svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#full{position:fixed;inset:0;background:linear-gradient(#2a1a0c,#000 70%);z-index:10;transform:translateY(100%);transition:transform .3s;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+#full.show{transform:none}
+#full .top{display:flex;justify-content:space-between;align-items:center}
+#full .top button{font-size:15px;color:var(--ac);padding:8px 0}
+#art{flex:1;display:grid;place-items:center;min-height:0;padding:14px 0}
+#art .big{width:min(78vw,340px);height:min(78vw,340px);border-radius:16px;object-fit:cover;font-size:80px;box-shadow:0 20px 50px #000a}
+#media{width:100%;max-height:100%;border-radius:12px;background:#000}
+#media.hid{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+#yt{display:none;width:min(92vw,520px);aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+#yt iframe{width:100%;height:100%;border:0}
+#full h3{margin:0;font-size:22px}
+#full .ar{color:var(--mut);margin-top:4px}
+#seek{width:100%;margin:16px 0 4px;accent-color:var(--ac)}
+.tm{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);direction:ltr}
+.ctl{display:flex;justify-content:center;align-items:center;gap:34px;margin:14px 0 4px;direction:ltr}
+.ctl svg{width:34px;height:34px;fill:#fff}
+.ctl .pp{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.ctl .pp svg{fill:#000;width:34px;height:34px}
+.ex{display:flex;justify-content:center;gap:14px;margin-top:12px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-120px);background:#2c2c2e;padding:11px 18px;border-radius:22px;font-size:15px;z-index:20;transition:transform .25s;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.set label{display:block;margin:16px 0 6px;color:#ccc;font-size:15px}
+.set p{color:var(--mut);font-size:14px;line-height:1.7;margin:8px 0}
+.set a{color:var(--ac)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+    <h1>موسيقاي</h1>
+    <button class="ib" data-a="tab" data-t="explore" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  </header>
+  <div id="view"></div>
+</div>
+
+<div id="mini">
+  <div id="mbar"></div>
+  <div id="mimg" data-a="open" style="display:contents"></div>
+  <div class="tx" data-a="open"><div class="t" id="mt"></div><div class="s" id="ma"></div></div>
+  <button data-a="pp" aria-label="تشغيل"><svg viewBox="0 0 24 24" id="mpp"></svg></button>
+  <button data-a="next" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M6 6v12l9-6zM16 6h2v12h-2z" transform="translate(24 0) scale(-1 1)"/></svg></button>
+</div>
+
+<nav>
+  <button data-a="tab" data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>الرئيسية</button>
+  <button data-a="tab" data-t="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>استكشاف</button>
+  <button data-a="tab" data-t="lib"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V9l5-1v7M10 16a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 15a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/></svg>المكتبة</button>
+  <button data-a="tab" data-t="acc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.5-2.5 3.2-3 5.5-3s4 .5 5.5 3"/></svg>الحساب</button>
+</nav>
+
+<div id="full">
+  <div class="top"><button data-a="close">إغلاق ⌄</button><span class="mut" id="fq"></span></div>
+  <div id="art"><div id="bigwrap"></div><video id="media" playsinline webkit-playsinline class="hid"></video><div id="yt"><div id="ytp"></div></div></div>
+  <div><h3 id="ft"></h3><div class="ar" id="fa"></div></div>
+  <input type="range" id="seek" min="0" max="1000" value="0">
+  <div class="tm"><span id="tc">0:00</span><span id="td">0:00</span></div>
+  <div class="ctl">
+    <button data-a="prev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M6 6v12l9-6zM16 6h2v12h-2z" transform="translate(24 0) scale(-1 1) translate(0 0)"/></svg></button>
+    <button class="pp" data-a="pp"><svg viewBox="0 0 24 24" id="fpp"></svg></button>
+    <button data-a="next" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M6 6v12l9-6zM16 6h2v12h-2z"/></svg></button>
+  </div>
+  <div class="ex"><button class="rb" id="ffav" data-a="favcur">♥</button><button class="rb" id="fdl" data-a="dlcur">⬇</button></div>
+</div>
+
+<input type="file" id="imp" multiple accept="audio/*,video/*" hidden>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cfg=()=>{try{return JSON.parse(localStorage.getItem('cfg')||'{}')}catch{return{}}};
+const setCfg=o=>localStorage.setItem('cfg',JSON.stringify({...cfg(),...o}));
+const fmt=s=>{if(!isFinite(s))return'0:00';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+
+/* ---------- IndexedDB ---------- */
+const DB=new Promise((res,rej)=>{const r=indexedDB.open('musicx',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(mode,f)=>{const db=await DB;return new Promise((res,rej)=>{const t=db.transaction('songs',mode);const q=f(t.objectStore('songs'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const dbAll=()=>tx('readonly',s=>s.getAll());
+const dbPut=o=>tx('readwrite',s=>s.put(o));
+const dbDel=id=>tx('readwrite',s=>s.delete(id));
+
+const S={tab:'home',sub:null,songs:[],queue:[],idx:-1,cur:null,src:null,q:'',res:[]};
+let L={},lk=0;const reg=l=>{const k='l'+(lk++);L[k]=l;return k};
+const blobUrls=new Map();
+const cov=t=>{if(t.coverBlob){if(!blobUrls.has(t.id))blobUrls.set(t.id,URL.createObjectURL(t.coverBlob));return blobUrls.get(t.id)}return t.cover||''};
+const img=(t,cls)=>{const s=cov(t);return s?`<img class="${cls}" src="${esc(s)}" loading="lazy" alt="" onerror="this.outerHTML='<div class=\\'${cls} ph\\'>♪</div>'">`:`<div class="${cls} ph">${esc((t.title||'♪').trim()[0]||'♪')}</div>`};
+const isDl=id=>S.songs.some(s=>s.id===id);
+async function refresh(){S.songs=(await dbAll()).sort((a,b)=>b.added-a.added)}
+
+let tt;function toast(m,quiet){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),quiet?900:2600)}
+
+/* ---------- Sources ---------- */
+async function jamendo(params){
+  const id=cfg().jm;if(!id)throw new Error('nokey');
+  const u=new URL('https://api.jamendo.com/v3.0/tracks/');
+  u.search=new URLSearchParams({client_id:id,format:'json',limit:20,audioformat:'mp32',imagesize:300,...params});
+  const r=await fetch(u);const j=await r.json();
+  if(!j.results)throw new Error('badkey');
+  return j.results.map(x=>({id:'jm:'+x.id,title:x.name,artist:x.artist_name,cover:x.image,url:x.audio,dl:x.audiodownload_allowed?x.audiodownload:x.audio,kind:'audio'}));
+}
+async function ia(q,sortNew){
+  let u='https://archive.org/advancedsearch.php?'+new URLSearchParams({q:`(${q}) AND mediatype:audio`,rows:20,output:'json'})+'&fl[]=identifier&fl[]=title&fl[]=creator';
+  if(sortNew)u+='&sort[]='+encodeURIComponent('publicdate desc');
+  const r=await fetch(u);const j=await r.json();
+  return j.response.docs.map(d=>({id:'ia:'+d.identifier,ia:d.identifier,title:d.title||d.identifier,artist:[].concat(d.creator||'')[0]||'Internet Archive',cover:'https://archive.org/services/img/'+d.identifier,kind:'audio'}));
+}
+async function resolveUrl(t,forDl){
+  if(t.ia){
+    if(!t.url){
+      const r=await fetch('https://archive.org/metadata/'+t.ia);const j=await r.json();
+      const f=(j.files||[]).find(f=>/\.mp3$/i.test(f.name)&&/vbr|mp3/i.test(f.format||''))||(j.files||[]).find(f=>/\.mp3$/i.test(f.name));
+      if(!f)throw new Error('nofile');
+      t.url=`https://archive.org/download/${t.ia}/${encodeURIComponent(f.name)}`;
+    }
+    return t.url;
+  }
+  return forDl&&t.dl?t.dl:t.url;
+}
+const newReleases=()=>cfg().jm?jamendo({order:'releasedate_desc'}):ia('collection:opensource_audio',true);
+const searchRemote=(q,src)=>src==='yt'?ytSearch(q):src==='jm'?jamendo({search:q,order:'popularity_total_desc'}):ia(q);
+const errMsg=e=>e.message==='auth'?'اربط حسابك في يوتيوب من تبويب الحساب (الجلسة تنتهي بعد ساعة).':e.message==='nokey'?'أضف مفتاح Jamendo المجاني من تبويب الحساب، أو استخدم مصدر Internet Archive.':e.message==='badkey'?'مفتاح Jamendo غير صحيح.':'تعذر الاتصال بالمصدر. تأكد من الإنترنت.';
+
+/* ---------- Download / Import ---------- */
+async function download(t){
+  if(isDl(t.id))return toast('محمّلة مسبقاً');
+  try{
+    toast('بدأ التحميل…');
+    const url=await resolveUrl(t,true);
+    const r=await fetch(url);if(!r.ok)throw new Error('http');
+    const total=+r.headers.get('content-length')||0;
+    const rd=r.body.getReader();const chunks=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;if(total)toast('تحميل '+Math.round(got/total*100)+'%',true)}
+    const ct=r.headers.get('content-type')||'';
+    const blob=new Blob(chunks,{type:ct.startsWith('audio')?ct:'audio/mpeg'});
+    let coverBlob=null;try{if(t.cover){const c=await fetch(t.cover);if(c.ok)coverBlob=await c.blob()}}catch{}
+    await dbPut({id:t.id,title:t.title,artist:t.artist,cover:t.cover,coverBlob,blob,kind:'audio',added:Date.now()});
+    await refresh();toast('تم التحميل ✓');
+    document.querySelectorAll(`[data-a="dl"][data-id="${t.id}"]`).forEach(b=>{b.textContent='✓';b.classList.add('on')});
+    if(S.cur&&S.cur.id===t.id)updFull();
+  }catch(e){toast('فشل التحميل. جرّب مصدراً ثانياً أو شغّل بدون تحميل.')}
+}
+$('#imp').onchange=async e=>{
+  const fs=[...e.target.files];let n=0;
+  for(const f of fs){
+    await dbPut({id:'f:'+Date.now()+Math.random().toString(36).slice(2,6),title:f.name.replace(/\.[^.]+$/,''),artist:'من جهازي',blob:f,kind:f.type.startsWith('video')?'video':'audio',added:Date.now()});n++;
+  }
+  e.target.value='';await refresh();toast(`تمت إضافة ${n} ملف ✓`);render();
+};
+
+/* ---------- Player ---------- */
+const M=$('#media');let curUrl=null,ytp=null,ytReady=null;
+async function playList(list,i){S.queue=list;S.idx=i;await loadCur()}
+async function loadCur(){
+  const t=S.queue[S.idx];if(!t)return;
+  S.cur=t;updFull();
+  if(ytp&&ytp.pauseVideo&&!t.yt)try{ytp.pauseVideo()}catch{}
+  $('#yt').style.display=t.yt?'block':'none';
+  if(t.yt){
+    M.pause();M.removeAttribute('src');
+    $('#full').classList.add('show');
+    try{await playYT(t)}catch{toast('تعذر تشغيل فيديو يوتيوب. تأكد من الإنترنت.')}
+    ppIcon();return;
+  }
+  try{
+    let src;
+    const local=S.songs.find(s=>s.id===t.id);
+    const tr=local||t;
+    if(tr.blob){if(curUrl)URL.revokeObjectURL(curUrl);src=curUrl=URL.createObjectURL(tr.blob)}
+    else{toast('جاري التشغيل…',true);src=await resolveUrl(t)}
+    M.src=src;await M.play();setMS();
+  }catch(e){toast('تعذر التشغيل. تأكد من الإنترنت أو المصدر.')}
+}
+const next=()=>{if(S.queue.length){S.idx=(S.idx+1)%S.queue.length;loadCur()}};
+const prev=()=>{if(M.currentTime>4)M.currentTime=0;else if(S.queue.length){S.idx=(S.idx-1+S.queue.length)%S.queue.length;loadCur()}};
+const pp=()=>{if(!S.cur)return;if(S.cur.yt&&ytp&&ytp.getPlayerState){ytp.getPlayerState()===1?ytp.pauseVideo():ytp.playVideo();return}M.paused?M.play():M.pause()};
+function updFull(){
+  const t=S.cur;if(!t)return;
+  const local=S.songs.find(s=>s.id===t.id);const tr=local||t;
+  $('#mini').classList.add('show');
+  $('#mimg').innerHTML=img(tr,'im');
+  $('#mt').textContent=t.title;$('#ma').textContent=t.artist||'';
+  $('#ft').textContent=t.title;$('#fa').textContent=t.artist||'';
+  const isVid=tr.kind==='video';
+  M.classList.toggle('hid',!isVid);
+  $('#bigwrap').innerHTML=(isVid||t.yt)?'':img(tr,'big');
+  $('#fq').textContent=S.queue.length>1?`${S.idx+1} / ${S.queue.length}`:'';
+  const fav=$('#ffav');fav.classList.toggle('on',!!(local&&local.fav));
+  $('#fdl').textContent=local?'✓':'⬇';$('#fdl').classList.toggle('on',!!local);
+  $('#fdl').style.display=(t.yt||(local&&local.id.startsWith('f:')))?'none':'';
+  $('#ffav').style.display=local?'':'none';
+}
+function ppIcon(){const yp=S.cur&&S.cur.yt&&ytp&&ytp.getPlayerState;const h=(yp?ytp.getPlayerState()!==1:M.paused)?PLAY:PAUSE;$('#mpp').innerHTML=h;$('#fpp').innerHTML=h}
+M.addEventListener('play',ppIcon);M.addEventListener('pause',ppIcon);ppIcon();
+M.addEventListener('ended',next);
+M.addEventListener('error',()=>{if(M.src)toast('تعذر تشغيل هذا الملف')});
+M.addEventListener('timeupdate',()=>{
+  const d=M.duration,c=M.currentTime;
+  if(isFinite(d)&&d>0){$('#seek').value=c/d*1000;$('#mbar').style.width=(c/d*100)+'%';$('#td').textContent=fmt(d)}
+  $('#tc').textContent=fmt(c);
+});
+$('#seek').addEventListener('input',e=>{if(S.cur&&S.cur.yt&&ytp&&ytp.seekTo){ytp.seekTo(e.target.value/1000*ytp.getDuration(),true);return}if(isFinite(M.duration))M.currentTime=e.target.value/1000*M.duration});
+setInterval(()=>{if(S.cur&&S.cur.yt&&ytp&&ytp.getCurrentTime){const d=ytp.getDuration(),c=ytp.getCurrentTime();if(d>0){$('#seek').value=c/d*1000;$('#mbar').style.width=(c/d*100)+'%';$('#td').textContent=fmt(d)}$('#tc').textContent=fmt(c);ppIcon()}},500);
+function setMS(){
+  if(!('mediaSession' in navigator)||!S.cur)return;
+  const t=S.songs.find(s=>s.id===S.cur.id)||S.cur;const c=cov(t);
+  navigator.mediaSession.metadata=new MediaMetadata({title:S.cur.title,artist:S.cur.artist||'',artwork:c?[{src:c,sizes:'300x300'}]:[]});
+}
+if('mediaSession' in navigator){
+  const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch{}};
+  h('play',()=>M.play());h('pause',()=>M.pause());h('nexttrack',next);h('previoustrack',prev);
+  h('seekto',d=>{M.currentTime=d.seekTime});
+}
+
+/* ---------- YouTube (حسابك، تشغيل مدمج فقط) ---------- */
+const ytTok=()=>{try{const k=JSON.parse(localStorage.getItem('ytk')||'null');return k&&k.exp>Date.now()?k.t:null}catch{return null}};
+async function ytApi(path,params){
+  const t=ytTok();if(!t)throw new Error('auth');
+  const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams(params),{headers:{Authorization:'Bearer '+t}});
+  if(r.status===401){localStorage.removeItem('ytk');throw new Error('auth')}
+  const j=await r.json();if(j.error)throw new Error(j.error.message||'api');return j;
+}
+const dec=s=>{const x=document.createElement('textarea');x.innerHTML=s||'';return x.value};
+const ytMap=(vid,sn,owner)=>({id:'yt:'+vid,vid,yt:true,title:dec(sn.title),artist:dec(owner||sn.channelTitle||'').replace(/ - Topic$/,''),cover:((sn.thumbnails&&(sn.thumbnails.medium||sn.thumbnails.default))||{}).url,kind:'yt'});
+async function ytSearch(q){
+  const j=await ytApi('search',{part:'snippet',type:'video',videoCategoryId:'10',videoEmbeddable:'true',maxResults:20,q});
+  return j.items.map(v=>ytMap(v.id.videoId,v.snippet));
+}
+async function ytHome(){
+  const b=$('#ytbox');if(!b)return;
+  if(!ytTok()){b.innerHTML='<div class="empty">اربط حسابك في يوتيوب لتشوف قوائمك وإعجاباتك هنا.<br><br><button class="btn" data-a="tab" data-t="acc">ربط الحساب</button></div>';return}
+  try{
+    const pls=await ytApi('playlists',{part:'snippet',mine:'true',maxResults:50});
+    const cards=[{id:'LIKED',title:'الإعجابات',cover:''}].concat(pls.items.map(p=>({id:p.id,title:p.snippet.title,cover:((p.snippet.thumbnails&&(p.snippet.thumbnails.medium||p.snippet.thumbnails.default))||{}).url})));
+    if(S.tab!=='home'||S.sub)return;
+    b.innerHTML=cards.map(c=>`<button class="card" data-a="ytpl" data-id="${esc(c.id)}" data-title="${esc(c.title)}">${img({title:c.title,cover:c.cover},'im')}<div class="t">${esc(c.title)}</div><div class="s">يوتيوب</div></button>`).join('');
+  }catch(e){b.innerHTML=`<div class="mut">${e.message==='auth'?'انتهت الجلسة. اربط الحساب من تبويب الحساب.':'تعذر جلب بيانات يوتيوب.'}</div>`}
+}
+async function ytSub(){
+  const id=S.sub.slice(3);
+  $('#view').innerHTML=`<button class="back" data-a="back">‹ رجوع</button><h2>${esc(S.subTitle||'')}</h2><div id="ytl" class="mut">جاري التحميل…</div>`;
+  try{
+    let items;
+    if(id==='LIKED'){const j=await ytApi('videos',{part:'snippet',myRating:'like',maxResults:50});items=j.items.map(v=>ytMap(v.id,v.snippet))}
+    else{const j=await ytApi('playlistItems',{part:'snippet',playlistId:id,maxResults:50});items=j.items.filter(i=>!/^(Private|Deleted) video$/.test(i.snippet.title)).map(i=>ytMap(i.snippet.resourceId.videoId,i.snippet,i.snippet.videoOwnerChannelTitle))}
+    if(S.sub!=='yt:'+id)return;
+    const k=reg(items);
+    $('#ytl').outerHTML=items.map((t,i)=>row(t,i,k,'yt')).join('')||'<div class="mut">فاضية</div>';
+  }catch(e){const l=$('#ytl');if(l)l.textContent=e.message==='auth'?'انتهت الجلسة. اربط الحساب من تبويب الحساب.':'تعذر التحميل.'}
+}
+function ytSignIn(){
+  const id=cfg().gcid;if(!id)return toast('أدخل Client ID أول');
+  if(!(window.google&&google.accounts&&google.accounts.oauth2))return toast('جاري تحميل خدمة جوجل، حاول بعد ثواني');
+  const c=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/youtube.readonly',
+    callback:r=>{if(r.access_token){localStorage.setItem('ytk',JSON.stringify({t:r.access_token,exp:Date.now()+(r.expires_in-60)*1000}));toast('تم ربط يوتيوب ✓');render()}else toast('فشل الربط')},
+    error_callback:()=>toast('تم إلغاء الربط أو فشل')});
+  c.requestAccessToken();
+}
+function ytLoad(){return ytReady||(ytReady=new Promise((res,rej)=>{window.onYouTubeIframeAPIReady=res;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=rej;document.head.appendChild(s)}))}
+async function playYT(t){
+  try{await ytLoad()}catch{ytReady=null;throw new Error('yt')}
+  if(ytp&&ytp.loadVideoById){ytp.loadVideoById(t.vid);return}
+  await new Promise(res=>{ytp=new YT.Player('ytp',{videoId:t.vid,width:'100%',height:'100%',playerVars:{playsinline:1,autoplay:1,rel:0},events:{
+    onReady:e=>{try{e.target.playVideo()}catch{}res()},
+    onStateChange:e=>{if(e.data===0)next();ppIcon()},
+    onError:()=>toast('هذا الفيديو ما يسمح بتشغيله داخل التطبيق')}})});
+}
+
+/* ---------- Views ---------- */
+const CHIPS=[['تحفيز','energetic'],['استرخاء','chillout'],['فرح ومرح','happy'],['تمرين','workout'],['هادئ','acoustic']];
+const section=(t,b)=>`<h2>${t}</h2>${b}`;
+const colls=()=>{
+  const c=[];const s=S.songs;
+  if(s.length)c.push({k:'all',title:'كل الأغاني',list:s});
+  const v=s.filter(x=>x.kind==='video');if(v.length)c.push({k:'video',title:'فيديو',list:v});
+  const f=s.filter(x=>x.fav);if(f.length)c.push({k:'fav',title:'المفضلة',list:f});
+  return c;
+};
+function collCard(c){
+  const covers=c.list.slice(0,4);while(covers.length<4)covers.push(covers[covers.length%Math.max(1,c.list.length)]||c.list[0]);
+  return `<button class="card" data-a="coll" data-k="${c.k}"><div class="collage">${covers.map(t=>img(t,'')).join('')}</div><div class="t">${c.title}</div><div class="s">${c.list.length} ملف</div></button>`;
+}
+function remoteCard(t,i,k){return `<button class="card" data-a="play" data-l="${k}" data-i="${i}">${img(t,'im')}<div class="t">${esc(t.title)}</div><div class="s">${esc(t.artist)}</div></button>`}
+function row(t,i,k,mode){
+  const local=isDl(t.id);
+  let acts='';
+  if(mode==='yt')acts='';else if(mode==='remote')acts=`<button class="rb ${local?'on':''}" data-a="dl" data-id="${esc(t.id)}" data-l="${k}" data-i="${i}">${local?'✓':'⬇'}</button>`;
+  else{
+    acts=(t.id.startsWith('f:')?'':'')+`<button class="rb ${t.fav?'on':''}" data-a="fav" data-id="${esc(t.id)}">♥</button><button class="rb" data-a="rm" data-id="${esc(t.id)}">🗑</button>`;
+  }
+  return `<div class="row"><button class="row" style="flex:1;min-width:0;padding:0" data-a="play" data-l="${k}" data-i="${i}">${img(t,'im')}<div class="tx"><div class="t">${esc(t.title)}</div><div class="s">${esc(t.artist||'')}${t.kind==='video'?' • فيديو':''}</div></div></button>${acts}</div>`;
+}
+
+async function home(){
+  const v=$('#view');
+  const cs=colls();
+  const chips=`<div class="chips">${CHIPS.map(c=>`<button class="chip" data-a="chip" data-q="${c[1]}">${c[0]}</button>`).join('')}</div>`;
+  const mine=cs.length?`<div class="hs">${cs.map(collCard).join('')}</div>`:`<div class="empty">مكتبتك فاضية. حمّل أغاني من تبويب استكشاف، أو استورد ملفات من جوالك.<br><br><button class="btn" data-a="import">استيراد ملفات</button></div>`;
+  v.innerHTML=chips+section('من مكتبتك',mine)+section('يوتيوب','<div class="hs" id="ytbox"><div class="mut">جاري التحميل…</div></div>')+section('إصدارات جديدة','<div class="hs" id="new"><div class="mut">جاري التحميل…</div></div>');
+  try{
+    ytHome();const items=await newReleases();
+    if(S.tab!=='home'||S.sub)return;
+    const k=reg(items);
+    $('#new').innerHTML=items.map((t,i)=>remoteCard(t,i,k)).join('')||'<div class="mut">لا توجد نتائج</div>';
+  }catch(e){const n=$('#new');if(n)n.innerHTML=`<div class="mut">${errMsg(e)}</div>`}
+}
+function explore(){
+  const v=$('#view');
+  const src=S.src||(cfg().jm?'jm':'ia');S.src=src;
+  v.innerHTML=`<div style="padding-top:6px"><input type="search" id="q" placeholder="ابحث عن أغنية أو فنان" value="${esc(S.q)}" enterkeyhint="search"></div>
+  <div class="seg"><button data-a="src" data-s="jm" class="${src==='jm'?'on':''}">Jamendo</button><button data-a="src" data-s="ia" class="${src==='ia'?'on':''}">Internet Archive</button>${ytTok()?`<button data-a="src" data-s="yt" class="${src==='yt'?'on':''}">YouTube</button>`:''}</div>
+  <div id="res"></div>`;
+  $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){S.q=e.target.value.trim();e.target.blur();doSearch()}});
+  if(S.q)doSearch();else $('#res').innerHTML='<div class="mut">اكتب اسم أغنية أو فنان واضغط بحث.</div>';
+}
+async function doSearch(){
+  const r=$('#res');if(!r||!S.q)return;
+  r.innerHTML='<div class="mut">جاري البحث…</div>';
+  try{
+    const items=await searchRemote(S.q,S.src);
+    if(S.tab!=='explore')return;
+    const k=reg(items);
+    r.innerHTML=items.length?items.map((t,i)=>row(t,i,k,S.src==='yt'?'yt':'remote')).join(''):'<div class="mut">لا توجد نتائج.</div>';
+  }catch(e){r.innerHTML=`<div class="mut">${errMsg(e)}</div>`}
+}
+function lib(){
+  const v=$('#view');
+  const k=reg(S.songs);
+  v.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>المكتبة</h2><button class="btn g" data-a="import">+ استيراد</button></div>`+
+    (S.songs.length?S.songs.map((t,i)=>row(t,i,k,'local')).join(''):'<div class="empty">ما فيه أغاني محمّلة بعد. حمّل من استكشاف أو استورد ملفات من جوالك.</div>');
+}
+function subList(){
+  if(S.sub.startsWith('yt:'))return ytSub();
+  const c=colls().find(x=>x.k===S.sub);
+  if(!c){S.sub=null;return render()}
+  const k=reg(c.list);
+  $('#view').innerHTML=`<button class="back" data-a="back">‹ رجوع</button><h2>${c.title}</h2>`+c.list.map((t,i)=>row(t,i,k,'local')).join('');
+}
+async function acc(){
+  const v=$('#view');
+  let st='';try{const e=await navigator.storage.estimate();st=`المستخدم: ${(e.usage/1048576).toFixed(0)} MB`}catch{}
+  v.innerHTML=`<div class="set"><h2>الحساب والإعدادات</h2>
+  <label>مفتاح Jamendo (مجاني)</label>
+  <input type="text" id="jm" placeholder="client_id" value="${esc(cfg().jm||'')}" autocapitalize="off" autocorrect="off">
+  <p>سجّل مجاناً في <a href="https://devportal.jamendo.com" target="_blank" rel="noopener">devportal.jamendo.com</a> وسوِّ تطبيق جديد، وانسخ الـ Client ID هنا. Internet Archive يشتغل بدون مفتاح.</p>
+  <button class="btn" data-a="savekey">حفظ</button>
+  <label>ربط حساب يوتيوب</label>
+  <input type="text" id="gcid" placeholder="Google Client ID" value="${esc(cfg().gcid||'')}" autocapitalize="off" autocorrect="off">
+  <p>${ytTok()?'الحساب مربوط ✓ (ينتهي بعد ساعة، اضغط ربط مرة ثانية للتجديد)':'غير مربوط'}</p>
+  <button class="btn" data-a="savecid">حفظ وربط الحساب</button> ${ytTok()?'<button class="btn g" data-a="ytout">فصل</button>':''}
+  <p>يوتيوب يشتغل بالإنترنت فقط ومن داخل التطبيق، وما فيه تحميل منه. التحميل بدون نت من المصادر الثانية.</p>
+  <label>التخزين</label><p>${st} • الأغاني: ${S.songs.length}</p>
+  <button class="btn g" data-a="import">استيراد ملفات صوت أو فيديو</button>
+  <p>للحفاظ على أغانيك: افتح التطبيق من أيقونة الشاشة الرئيسية، لأن Safari العادي قد يحذف البيانات إذا ما استخدمته مدة طويلة.</p></div>`;
+}
+function render(){
+  L={};lk=0;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+  if(S.sub&&S.tab==='home')return subList();
+  ({home,explore,lib,acc})[S.tab]();
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,d=b.dataset;
+  if(a==='tab'){S.tab=d.t;S.sub=null;render();$('#view').scrollTop=0;if(d.t==='explore'&&!S.q)setTimeout(()=>$('#q')&&$('#q').focus(),50)}
+  else if(a==='play')playList(L[d.l],+d.i);
+  else if(a==='dl'){const t=L[d.l][+d.i];if(t)download(t)}
+  else if(a==='fav'){const s=S.songs.find(x=>x.id===d.id);if(s){s.fav=!s.fav;await dbPut(s);await refresh();render();updFull()}}
+  else if(a==='rm'){if(confirm('حذف هذا الملف من الجهاز؟')){await dbDel(d.id);if(S.cur&&S.cur.id===d.id){M.pause();M.removeAttribute('src');S.cur=null;$('#mini').classList.remove('show')}await refresh();render()}}
+  else if(a==='coll'){S.sub=d.k;render()}
+  else if(a==='back'){S.sub=null;render()}
+  else if(a==='chip'){S.q=d.q;S.tab='explore';render()}
+  else if(a==='src'){S.src=d.s;render()}
+  else if(a==='ytpl'){S.sub='yt:'+d.id;S.subTitle=d.title;render()}
+  else if(a==='savecid'){setCfg({gcid:$('#gcid').value.trim()});ytSignIn()}
+  else if(a==='ytout'){localStorage.removeItem('ytk');toast('تم الفصل');render()}
+  else if(a==='import')$('#imp').click();
+  else if(a==='savekey'){setCfg({jm:$('#jm').value.trim()});S.src=null;toast('تم الحفظ ✓')}
+  else if(a==='open'){$('#full').classList.add('show')}
+  else if(a==='close'){$('#full').classList.remove('show')}
+  else if(a==='pp')pp();
+  else if(a==='next')next();
+  else if(a==='prev')prev();
+  else if(a==='favcur'){const s=S.songs.find(x=>x.id===S.cur?.id);if(s){s.fav=!s.fav;await dbPut(s);await refresh();updFull()}}
+  else if(a==='dlcur'){if(S.cur&&!isDl(S.cur.id))download(S.cur)}
+});
+
+/* ---------- Boot ---------- */
+(async()=>{
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+  await refresh();render();
+  {const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;document.head.appendChild(s)}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
